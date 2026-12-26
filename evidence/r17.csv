@@ -1,0 +1,18 @@
+﻿group,name,outcome,goals,skills,sim_s,held_ticks,requests,tokens,api_s,sha256
+verified,pair,done,green red,3,50.26,0,0,0,0,2e5707f6960032e83bd333ea9c222798d39c8f16a9f212373250b690399abf32
+verified,clarify,done,green,1,11.72,0,0,0,0,2e4d1e1b5a4cf81b8382ee8c8cabe1af0791144586be9295ff29b3713d0326e1
+verified,switch,done,red,3,21.52,0,0,0,0,3df5a8b5f9c9055b6243576ccbb6c2b0943ee42730a5d3d0640ab4735c48f969
+verified,cancel,stopped,,1,5.38,0,0,0,0,f86c5f7d7981e442ac5e16a0fd2b660b5b85f6e2e77a1222247154dd06668db2
+verified,fallback,done,green,2,23.92,0,0,0,0,334a1e8ec594aa58a26bf1396a80376c825394eb772bb622c1af5711e4f681c3
+verified,deny,stopped,,1,16.3,0,0,0,0,f8ff87e07b945ef80e8c97b1a5ee200fca285378ab4561a572a2f9d2cbe1b115
+verified,unsafe,stopped,,0,0.0,0,0,0,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+verified,negation,done,green,1,11.72,0,0,0,0,2e4d1e1b5a4cf81b8382ee8c8cabe1af0791144586be9295ff29b3713d0326e1
+verified,bad_choice,choice,,0,2.12,106,0,0,0,d163ebbf0a4f2c948dca5aa1dc0a1ee96fe4975a1fa9110e277cd1a8a96a0e89
+verified,timeout,timeout,,0,2.12,106,0,0,0,d163ebbf0a4f2c948dca5aa1dc0a1ee96fe4975a1fa9110e277cd1a8a96a0e89
+verified,obsolete,done,red,2,21.76,106,0,0,0,8642d5b586f69ce12c2c06912b0f4b39414e68a7066dabee85158936afafdd19
+verified,invalid,reply,,0,2.12,106,0,0,0,d163ebbf0a4f2c948dca5aa1dc0a1ee96fe4975a1fa9110e277cd1a8a96a0e89
+verified,http,reply,,0,2.12,106,0,0,0,d163ebbf0a4f2c948dca5aa1dc0a1ee96fe4975a1fa9110e277cd1a8a96a0e89
+verified,change_view,choice,,0,3.2,160,0,0,0,221439949f8679d48abe4ac93b0f9f05c2a6c6da1925c768c4032749a4909fd1
+live,condition,done,green,1,13.08,153,1,563,3.0199,a102a44cd3708a49ae0ca638a25edd149a18017cb6718d89486ffbfcfe2a7c7e
+live,unseen,done,red,2,24.66,200,1,557,3.9677,99e65d4c6fa183ef7b5946d8d3ccad74e94f924ae5208fdefe2cf94ba911ef1f
+live,natural,done,green,1,14.64,189,1,558,3.7473,be7091abc5a2d762df8b921cf60f8c386701a75f47ef086eb81cf57dc0fe7e31

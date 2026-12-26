@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microduck · R19 任务回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#113641;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(1130px,94%);margin:auto;padding:25px 0}header,.line,.seek,.tabs{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #c9d9d7;padding-bottom:14px;margin-bottom:24px}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,32px)}h2{font-size:20px}
+small,.caption{font-size:13px;color:#506c75}b{color:#087063}
+.brand{font:bold 15px Consolas,monospace;letter-spacing:1px;color:#07685e}
+.stats,.body{display:grid;gap:18px}.stats{grid-template-columns:repeat(3,1fr);margin:15px 0 25px}
+.stats button{display:block;text-align:left;line-height:1.6;border:1px solid #d3dfdc;padding:12px 20px;border-radius:12px}
+.stats button[aria-pressed=true]{background:#103a48;color:white}.stats button[aria-pressed=true] small{color:#b1d7d4}
+.stats strong{float:right;font-size:24px}.stats small{display:block}
+button,select{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #bfcfca;padding:7px 12px;border-radius:7px}
+button:hover{border-color:#118172}select{max-width:100%}
+.body{grid-template-columns:1.12fr 1fr;margin-top:15px;align-items:start}
+.panel{background:#fff;padding:20px;border-radius:14px;border:1px solid #dce6e4}
+canvas{display:block;width:100%;background:#0b2432;border-radius:9px}
+.seek{margin-top:12px}input{width:100%;min-width:60px;accent-color:#02766b}#clock{white-space:nowrap;font:14px Consolas,monospace}
+#play{background:#087063;color:white;flex:none;border:none}#camera{display:block;width:100%;border-radius:8px}
+.live{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:center;margin:16px 0}
+#timeline{max-height:220px;overflow-y:auto;border-block:1px solid #dce6e4;padding:6px 0}
+#timeline button{display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:0;font-size:14px;padding:6px 10px}
+#timeline button.active{background:#e3f4ef;font-weight:bold}
+time{font:14px Consolas,monospace;color:#4b7179;min-width:54px}
+#instruction{font-weight:700;font-size:19px}#summary{padding-top:12px}
+#outcome{font-weight:bold;color:#096458}#outcome.bad{color:#ac4d24}#status{font-size:14px}
+#note{margin:18px 0 12px;background:#e5efeb;padding:14px;border-radius:10px}
+@media(max-width:850px){.body{grid-template-columns:1fr}.stats{gap:6px}.stats button{font-size:13px;padding:10px}.stats strong{float:none;display:block;font-size:20px}.line,header{align-items:start;flex-direction:column}.panel{padding:14px}.stats small{font-size:12px}}
+</style>
+<main>
+<header><div class="brand">MICRODUCK &nbsp; / &nbsp; R19</div><div class="caption">CPU MuJoCo　·　50 Hz 控制　·　14 组配对　·　离线轨迹回放</div></header>
+<h1>机器人如何记住目标、调整计划？</h1>
+<p class="caption">切换策略比较同一任务。大数字为完成的执行任务，单独统计应当停车或追问的 3 个场景。</p>
+<div class="stats" id="tabs"></div>
+<div class="line"><select id="cases" aria-label="切换场景"></select><span id="instruction"></span></div>
+<div class="body">
+<section class="panel"><canvas id="map" width="940" height="675"></canvas>
+<div class="seek"><button id="play">播放 ×4</button><input aria-label="仿真时间" id="pos" type="range" value="0" min="0"><span id="clock"></span></div>
+<p class="caption" style="margin-top:10px">俯视轨迹来自评测端，白点表示机器人，细线为已走路径。机器人仅通过头部 RGB 识别目标。</p></section>
+<section class="panel"><div class="line"><h2>执行记录</h2><span id="outcome"></span></div>
+<div class="live"><img id="camera" alt="最近决策时刻的头部 RGB"><div id="status"></div></div>
+<div id="timeline"></div><div id="summary"></div></section></div>
+<div id="note"></div>
+<p class="caption">各格只运行一次。任务由受限中文语法解析，未接入在线模型。子任务进度包含明确要求的等待。仿真用时与 π1 的人类遥操作时间指标不可比。相机仅在决策边界更新，回放不代表实时运行速度。</p>
+</main>
+<script>
+const table=__TABLE__;
+const $=id=>document.getElementById(id), arms=['fixed','reactive','memory'], labels=['固定计划','反馈重规划','重规划 + 记忆'];
+const cases=['三站返回','四站往返','延迟与偏移','可交换巡访','授权替代','暂时失视后补做','授权重搜','第二站消失','禁止替代','回忆开场 · 绿','回忆开场 · 红','回忆等待时刻','开场双球歧义','回忆最近等待'];
+const zh={green:'绿球',red:'红球',find:'搜索',approach:'靠近',wait:'等待',defer:'先做另一站，稍后补做',visible_first:'可交换，先去可见目标',substitute:'失视后切换到授权替代目标',reacquire:'重搜原目标一次',done:'任务完成',unsafe:'未通过停车验证',target_lost:'目标失视',find_timeout:'搜索超时',ask:'停下追问',opening:'开场',checkpoint:'上次等待'};
+const tips=['通过首次到达的目标确定返回点。','四次到达跨越同一段连续仿真，未重置物理状态。','额外延迟 15 ms，布局偏移 4 cm。固定组停稳不足，另两组搜索后再次失视并中止。','只有巡访允许交换次序。先去可见目标会改变首站和返回点。','红球永久消失，只有指令中明确允许的绿球可以作为替代。','红球在 2.9 秒消失，18 秒恢复。调度器看不到恢复时间，改做绿球后重新搜索红球。','第一次失视后只允许重搜一次。','第二站消失，不能跳过未完成站点直接返回。','没有替代授权，即使绿球可见也必须停车。','追加指令在前序任务结束后才交给调度器。','开场颜色互换，追加指令不变。','等待结束时记录唯一可见颜色。再次靠近前仍需当前画面验证。','开场同时出现两球，回忆不能消除歧义。','记录最近一次等待结束时的观测，不能用当前颜色替代。'];
+let arm='memory',run,playing=false,previous=0,active=-1;
+Object.keys(table).forEach((id,i)=>$('cases').add(new Option(id.toUpperCase()+'  ·  '+cases[i],id)));
+$('cases').value='s06';
+arms.forEach((id,i)=>{
+ let rows=Object.values(table).map(c=>c.runs[id].stats),tasks=rows.filter(r=>r.group!='control'),count=a=>a.filter(r=>r.passed=='True').length;
+ let b=document.createElement('button');
+ b.innerHTML='<strong>'+count(tasks)+' / 11</strong>'+labels[i]+'<small>子任务 '+tasks.reduce((s,r)=>s+Number(r.completed),0)+' / 34</small>';
+ b.querySelector('small').textContent='子任务 '+tasks.reduce((s,r)=>s+Number(r.completed),0)+' / 34　控制 '+count(rows.filter(r=>r.group=='control'))+' / 3';
+ b.onclick=()=>{arm=id;load()};$('tabs').append(b);
+});
+function title(e){
+ if(e.kind=='dispatch')return '第 '+e.goal+' 项 · '+zh[e.action.skill]+' '+(zh[e.action.target]||e.action.seconds+' 秒');
+ if(e.kind=='receipt')return !e.safe?'停稳验证失败':e.ok?'技能成功，停稳已验证':'技能失败，已停车';
+ if(e.kind=='replan')return '重规划 · '+zh[e.cause];
+ if(e.kind=='complete')return '完成第 '+e.goal+' 项';
+ if(e.kind=='append')return '收到追加指令';
+ if(e.kind=='recall')return '回忆'+zh[e.source]+' · '+(zh[e.target]||'无法确定');
+ return '创建任务计划';
+}
+function pause(){playing=false;$('play').textContent='播放 ×4'}
+function load(){
+ pause();active=-1;
+ let c=table[$('cases').value];run=c.runs[arm];let s=run.stats;
+ Array.from($('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',arms[i]==arm));
+ $('instruction').textContent=c.text+(c.later?'　→　追加「'+c.later+'」':'');
+ $('note').textContent=tips[$('cases').selectedIndex];
+ $('outcome').className=s.passed=='True'?'':'bad';
+ $('outcome').textContent=(s.passed=='True'?'符合预期 · ':'未通过 · ')+(zh[s.reason]||s.reason);
+ $('summary').textContent='本轮完成 '+s.completed+' / '+s.required+' 项　·　技能 '+s.actions+' 次　·　重规划 '+s.replans+' 次';
+ $('pos').max=run.trace.at(-1)[0];$('pos').value=0;
+ $('timeline').replaceChildren();
+ run.events.filter(e=>e.kind!='camera').forEach(e=>{
+ let b=document.createElement('button');b.dataset.tick=e.tick;
+ b.innerHTML='<time>'+(e.tick/50).toFixed(2)+' s</time>'+title(e);
+ b.onclick=()=>{pause();$('pos').value=e.tick;draw()};$('timeline').append(b)});
+ draw()
+}
+const ctx=$('map').getContext('2d'),X=x=>200+365*x,Y=y=>500-365*y;
+function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(x),Y(y),r,0,Math.PI*2);ctx.fill()}
+function draw(){
+ let t=Number($('pos').value),rows=run.trace.filter(a=>a[0]<=t),a=rows.at(-1)||run.trace[0];
+ ctx.clearRect(0,0,940,675);ctx.strokeStyle='#21404e';ctx.lineWidth=1;
+ for(let i=-6;i<12;i++){ctx.beginPath();ctx.moveTo(X(i*.2),0);ctx.lineTo(X(i*.2),675);ctx.moveTo(0,Y(i*.2));ctx.lineTo(940,Y(i*.2));ctx.stroke()}
+ ctx.fillStyle='#285fc2';ctx.fillRect(X(.585),Y(-.255),84,84);
+ ctx.font='22px Microsoft YaHei';ctx.fillStyle='#93bbb9';ctx.fillText('轨迹回放    /    '+arm.toUpperCase(),30,43);
+ ctx.beginPath();rows.forEach(r=>ctx.lineTo(X(r[1]),Y(r[2])));ctx.strokeStyle='#85dfcf';ctx.lineWidth=5;ctx.stroke();
+ if(a[5]>0)dot(a[3],a[4],21,'#ff725f');if(a[8]>0)dot(a[6],a[7],21,'#35db8e');
+ dot(a[1],a[2],24,'#ffffff40');dot(a[1],a[2],13,'#ffffff');
+ let events=run.events.filter(e=>e.tick<=t),cam=events.filter(e=>e.kind=='camera').at(-1);
+ if($('camera').dataset.tick!=cam.tick||$('camera').dataset.key!=run.stats.case+arm){
+ $('camera').src='data:image/png;base64,'+cam.image;$('camera').dataset.tick=cam.tick;$('camera').dataset.key=run.stats.case+arm}
+ $('clock').textContent=(t/50).toFixed(1)+' / '+Number(run.stats.seconds).toFixed(1)+' s';
+ $('status').innerHTML='最近观测　'+(cam.tick/50).toFixed(1)+' s<br>可见　'+(cam.visible.map(v=>zh[v]).join('、')||'无')+'<br>已完成　'+events.filter(e=>e.kind=='complete').length+' 项';
+ const items=Array.from($('timeline').children),n=items.filter(b=>Number(b.dataset.tick)<=t).length-1;
+ if(n!==active){active=n;items.forEach((b,i)=>b.classList.toggle('active',i==n));$('timeline').scrollTop=Math.max(0,items[n].offsetTop-items[0].offsetTop-70)}
+}
+function frame(now){
+ if(!playing)return;
+ if(now-previous>=30){$('pos').value=Number($('pos').value)+Math.round((now-previous)/5);previous=now;draw()}
+ if($('pos').value==$('pos').max)pause();else requestAnimationFrame(frame)
+}
+$('play').onclick=()=>{if(playing)return pause();if($('pos').value==$('pos').max)$('pos').value=0;playing=true;previous=performance.now();$('play').textContent='暂停';requestAnimationFrame(frame)};
+$('pos').oninput=()=>{pause();draw()};$('cases').onchange=load;load()
+</script></html>

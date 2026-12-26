@@ -1,0 +1,120 @@
+{
+  "r12": {
+    "lean": {
+      "passed": 1,
+      "n": 3,
+      "tokens": 7909
+    },
+    "core": {
+      "passed": 3,
+      "n": 3,
+      "tokens": 11603
+    },
+    "wide": {
+      "passed": 3,
+      "n": 3,
+      "tokens": 16778
+    }
+  },
+  "r13": {
+    "A": {
+      "passed": 5,
+      "n": 6
+    },
+    "B": {
+      "passed": 1,
+      "n": 6
+    },
+    "C": {
+      "passed": 5,
+      "n": 6
+    },
+    "D": {
+      "passed": 5,
+      "n": 6
+    }
+  },
+  "r14": {
+    "A": {
+      "passed": 8,
+      "n": 12,
+      "tokens": 0,
+      "calls": 0
+    },
+    "B": {
+      "passed": 7,
+      "n": 12,
+      "tokens": 2825,
+      "calls": 12
+    },
+    "C": {
+      "passed": 10,
+      "n": 12,
+      "tokens": 4728,
+      "calls": 20
+    },
+    "D": {
+      "passed": 10,
+      "n": 12,
+      "tokens": 960,
+      "calls": 4
+    }
+  },
+  "r15": {
+    "A": {
+      "passed": 8,
+      "n": 18,
+      "tokens": 0,
+      "calls": 0
+    },
+    "C": {
+      "passed": 12,
+      "n": 18,
+      "tokens": 5736,
+      "calls": 24
+    },
+    "D": {
+      "passed": 14,
+      "n": 18,
+      "tokens": 3120,
+      "calls": 13
+    }
+  },
+  "r16": {
+    "J": {
+      "passed": 8,
+      "n": 18,
+      "invalid": 8,
+      "decisions": 23
+    },
+    "S": {
+      "passed": 18,
+      "n": 18,
+      "invalid": 0,
+      "decisions": 25
+    },
+    "G": {
+      "passed": 18,
+      "n": 18,
+      "invalid": 0,
+      "decisions": 25
+    }
+  },
+  "stress": {
+    "S": {
+      "wrong": 3,
+      "extra": 0
+    },
+    "G": {
+      "wrong": 0,
+      "extra": 8
+    }
+  },
+  "r17": {
+    "online": 3,
+    "tokens": 1678,
+    "held": 542,
+    "holdout": 13,
+    "wrong": 0
+  }
+}

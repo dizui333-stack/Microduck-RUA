@@ -1,0 +1,18 @@
+{
+  "evidence/metrics.json": "0e0111b3a380d03c3148c5374a32c9fc30a6b20517d0c29d5c98f9eb22069c2a",
+  "evidence/r12.csv": "2dc8949d59ddcdf507e9606bf33a20b75dfe87308d91ce92ce263980228c5341",
+  "evidence/r13.csv": "cbf493131817602c64a9e9a479fbd6234a8e85f823d0e482cc86961ce3cafec4",
+  "evidence/r14.csv": "906af4449397edd22ddee55b93e5d483166b754207dac51d94ce57d8ad59c50c",
+  "evidence/r15.csv": "edd376e68b6fdd7c6e47852a22dd533aefb6d7df83b4bbe9ab766ba9c3c04658",
+  "evidence/r16-offline.csv": "15660085248214c27a5e8c94e8d681f96c529d63dceb3421d90eb13f7724a048",
+  "evidence/r16-pairs.csv": "85063469b621e01a0e150c19b00bd02992c01d0ec8585477854a6c4501cdc0ad",
+  "evidence/r16-usage.csv": "14e3d814a72f67e8caadd1e7c750a0f3d23e8cdaf722405ffc73b66cd402a8cd",
+  "evidence/r16.csv": "b81e6ca223637c9304b659dab684a7df44d681ee5062772ecc82858ef106373a",
+  "evidence/r17-gui.json": "ae86de83e3a6f4d0dfb29a9bfc670494f32f869ebe7b6d743ed8e670277b7acb",
+  "evidence/r17-holdout.csv": "e19dd0ff3c04740239c2381d76ff962aedc89fadb108aea66b220a9da7d84890",
+  "evidence/r17.csv": "1a54cfe39c7af5aabc2efaca8e4dadeac0e7764a72b4a9b3854c8d9c1a15fa2f",
+  "results/audit.csv": "70af4176b3ee77ba8fe4ce58fcd258436576914f84444ed4893881df90aa35e3",
+  "results/manifest.json": "b822f8815d85347f52192925490ae9091b346a2028fc0a3b2a2abfb116c6ef8f",
+  "results/stress.json": "a4dc28747d673e6262082ffcd499404a29a5a83c74d75a238cd801696d6934bd",
+  "results/summary.json": "9391ea67d2eb6b21c5030ae2d9098264c5159e1b64f02eb4591942a1cf1ffca6"
+}

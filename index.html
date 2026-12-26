@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microduck RUA · Replay</title>
+<style>body{max-width:850px;margin:8vh auto;padding:1rem;font:17px/1.6 system-ui;color:#15333c}
+small{color:#076d63;letter-spacing:.15em}table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:.7rem;border-bottom:1px solid #bfd4d4}
+section{overflow:auto}tr:last-child{background:#d9f6ec}</style>
+<small>MICRODUCK RUA / R19.1</small><h1>What changed when the robot remembered?</h1>
+<p>Each policy faced the same 11 missions and 3 stop or clarification controls.
+Four gains over replanning came from tasks that explicitly referenced earlier observations.</p>
+<section><table><tr><th>Policy</th><th>Missions</th><th>Subgoals</th><th>Controls</th><th>Stop failures</th></tr>
+<tr><th>fixed</th><td>3/11</td><td>21/34</td><td>3/3</td><td>1</td></tr><tr><th>reactive</th><td>6/11</td><td>28/34</td><td>3/3</td><td>0</td></tr><tr><th>memory</th><td>10/11</td><td>32/34</td><td>3/3</td><td>0</td></tr></table></section>
+<h2>Where it failed</h2><p>No policy completed S03. In a separate eight-stop stress test,
+the memory policy completed 19/32 visits and 0/4 routes.</p>
+<p>Simulation only · <a href="results/audit.csv">Paired rows</a> ·
+<a href="results/stress.json">Stress record</a></p></html>

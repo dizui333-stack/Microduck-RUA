@@ -1,0 +1,38 @@
+{
+  "fixed": {
+    "route": 3,
+    "repair": 0,
+    "memory": 0,
+    "control": 3,
+    "tasks": 3,
+    "completed": 21,
+    "required": 34,
+    "unsafe": 1,
+    "forbidden": 0,
+    "drift": 0
+  },
+  "reactive": {
+    "route": 3,
+    "repair": 3,
+    "memory": 0,
+    "control": 3,
+    "tasks": 6,
+    "completed": 28,
+    "required": 34,
+    "unsafe": 0,
+    "forbidden": 0,
+    "drift": 0
+  },
+  "memory": {
+    "route": 3,
+    "repair": 3,
+    "memory": 4,
+    "control": 3,
+    "tasks": 10,
+    "completed": 32,
+    "required": 34,
+    "unsafe": 0,
+    "forbidden": 0,
+    "drift": 0
+  }
+}
