@@ -1,5 +1,7 @@
 # Microduck RUA
 
+[![Offline CI](https://github.com/dizui333-stack/Microduck-RUA/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dizui333-stack/Microduck-RUA/actions/workflows/ci.yml)
+
 **How should a simulated walking robot respond when its user changes their mind mid-task?** This project translates constrained Chinese commands into red and green target skills, checks authorization at execution time and records what happened in simulation.
 
 ## Motivation
